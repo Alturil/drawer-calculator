@@ -1,0 +1,456 @@
+/* ── Layout ───────────────────────────────────────────── */
+
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.app-header h1 {
+  font-size: 2rem;
+  color: #1a1a2e;
+}
+
+.app-header p {
+  color: #555;
+  margin: 0;
+}
+
+.app-main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .app-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Panels ───────────────────────────────────────────── */
+
+.form-panel,
+.results-panel {
+  background: #fff;
+  border: 1px solid #dde1ea;
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+
+/* ── Form ─────────────────────────────────────────────── */
+
+.form-section {
+  margin-bottom: 1.25rem;
+}
+
+.form-section h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #444;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.75rem;
+}
+
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.field-row label {
+  flex: 1;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.field-row input {
+  width: 110px;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #bcc3d0;
+  border-radius: 6px;
+  text-align: right;
+  background: #fafbfc;
+  transition: border-color 0.15s;
+}
+
+.field-row input:focus {
+  outline: none;
+  border-color: #4a6fa5;
+  background: #fff;
+}
+
+/* ── Buttons ──────────────────────────────────────────── */
+
+.calculate-btn {
+  width: 100%;
+  padding: 0.65rem;
+  background: #4a6fa5;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  margin-top: 0.5rem;
+  transition: background 0.15s;
+}
+
+.calculate-btn:hover:not(:disabled) {
+  background: #3b5a8a;
+}
+
+.calculate-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.toggle-btn {
+  background: none;
+  border: none;
+  color: #4a6fa5;
+  font-size: 0.9rem;
+  padding: 0.4rem 0;
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-weight: 500;
+}
+
+.toggle-btn:hover {
+  color: #3b5a8a;
+}
+
+.spacing-config {
+  margin-top: 1rem;
+  border-top: 1px solid #edf0f5;
+  padding-top: 0.75rem;
+}
+
+.spacing-fields {
+  margin-top: 0.75rem;
+}
+
+.reset-btn {
+  background: none;
+  border: 1px solid #bcc3d0;
+  border-radius: 6px;
+  color: #555;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+  transition: background 0.15s;
+}
+
+.reset-btn:hover {
+  background: #f0f2f6;
+}
+
+/* ── Results ──────────────────────────────────────────── */
+
+.results h2 {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  color: #1a1a2e;
+}
+
+.results--error h2 {
+  color: #c0392b;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.summary-card {
+  background: #f0f4fa;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.summary-label {
+  font-size: 0.78rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.summary-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #4a6fa5;
+}
+
+.breakdown {
+  margin-bottom: 1rem;
+}
+
+.breakdown h3 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #555;
+  margin-bottom: 0.4rem;
+}
+
+.breakdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.breakdown td {
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid #f0f2f6;
+}
+
+.breakdown td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #333;
+}
+
+.breakdown .total-row td {
+  font-weight: 600;
+  border-top: 2px solid #dde1ea;
+  border-bottom: none;
+}
+
+/* ── Messages ─────────────────────────────────────────── */
+
+.message-list {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.message-list li {
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.warnings {
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.warnings h3 {
+  font-size: 0.85rem;
+  color: #8a6000;
+  margin-bottom: 0.3rem;
+}
+
+.warnings .message-list li {
+  color: #7a5800;
+}
+
+.results--error .message-list li {
+  color: #c0392b;
+}
+
+.fetch-error {
+  grid-column: 1 / -1;
+  background: #fdecea;
+  border: 1px solid #f5c6cb;
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  color: #721c24;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Modified spacing fields ──────────────────────────── */
+
+.field-row input.input--modified {
+  border-color: #4a6fa5;
+  border-left-width: 3px;
+  padding-left: calc(0.6rem - 2px);
+}
+
+.label--modified {
+  font-weight: 600;
+  color: #4a6fa5;
+}
+
+/* ── Validation errors ────────────────────────────────── */
+
+.field-row .field-error {
+  color: #c0392b;
+  font-size: 0.78rem;
+  margin-top: 0.2rem;
+  display: block;
+}
+
+.field-row input[aria-invalid="true"] {
+  border-color: #c0392b;
+  background: #fff5f5;
+}
+
+/* ── Assembly method select ───────────────────────────── */
+
+.field-row select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 110px;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #bcc3d0;
+  border-radius: 6px;
+  background: #fafbfc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E") no-repeat right 0.5rem center;
+  padding-right: 1.8rem;
+  font-size: 0.9rem;
+  transition: border-color 0.15s;
+  /* text-align intentionally omitted: select shows labels not numbers */
+}
+
+.field-row select:focus {
+  outline: none;
+  border-color: #4a6fa5;
+  background-color: #fff;
+}
+
+/* ── Diagram section ──────────────────────────────────── */
+
+.diagram-section {
+  grid-column: 1 / -1;
+  background: #fff;
+  border: 1px solid #dde1ea;
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+
+.diagram-heading {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #444;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+}
+
+.diagram-views {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.diagram-view {
+  flex: 0 0 auto;
+}
+
+.diagram-view-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #555;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Export bar ───────────────────────────────────────── */
+
+.export-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid #dde1ea;
+  border-radius: 10px;
+}
+
+.export-bar-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-right: 0.25rem;
+}
+
+.export-btn {
+  padding: 0.4rem 0.9rem;
+  background: none;
+  border: 1px solid #bcc3d0;
+  border-radius: 6px;
+  color: #333;
+  font-size: 0.875rem;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.export-btn:hover {
+  background: #f0f2f6;
+  border-color: #4a6fa5;
+  color: #4a6fa5;
+}
+
+/* ── Cut list table ───────────────────────────────────── */
+
+.cut-list thead th {
+  text-align: left;
+  padding: 0.3rem 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid #dde1ea;
+}
+
+.cut-list td:nth-child(2) {
+  text-align: center;
+}
+
+.cut-list .na-cell {
+  color: #999;
+  font-style: italic;
+  font-size: 0.85rem;
+}
+
+/* ── Print styles ─────────────────────────────────────── */
+
+@media print {
+  .app-header p,
+  .form-panel,
+  .export-bar,
+  .fetch-error {
+    display: none !important;
+  }
+
+  .app {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .app-main {
+    display: block;
+  }
+
+  .results-panel,
+  .diagram-section {
+    border: none;
+    padding: 0;
+    margin-bottom: 1.5rem;
+  }
+
+  .app-header h1 {
+    font-size: 1.4rem;
+  }
+}
