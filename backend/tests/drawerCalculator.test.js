@@ -369,4 +369,36 @@ describe('Drawer Calculator Service', () => {
       expect(result.result.drawerHeight).toBe(300); // 600 / 2
     });
   });
+
+  describe('drawerDepth (optional)', () => {
+    const baseConfig = {
+      cavityWidth: 600,
+      cavityHeight: 800,
+      numberOfDrawers: 3,
+      bottomSpacing: 50,
+      topSpacing: 50,
+      drawerSpacing: 20,
+      slideSpacing: 12.7,
+      sidePanelThickness: 18,
+      assemblyMethod: 'butt_join',
+    };
+
+    it('should include sidePieceLength when drawerDepth is provided', () => {
+      const result = calculateDrawerDimensions({ ...baseConfig, drawerDepth: 400 });
+      expect(result.success).toBe(true);
+      expect(result.result.sidePieceLength).toBe(400);
+    });
+
+    it('should not include sidePieceLength when drawerDepth is absent', () => {
+      const result = calculateDrawerDimensions(baseConfig);
+      expect(result.success).toBe(true);
+      expect(result.result.sidePieceLength).toBeUndefined();
+    });
+
+    it('should fail validation when drawerDepth is not a positive number', () => {
+      const result = calculateDrawerDimensions({ ...baseConfig, drawerDepth: -10 });
+      expect(result.success).toBe(false);
+      expect(result.errors[0]).toMatch(/drawer depth/i);
+    });
+  });
 });

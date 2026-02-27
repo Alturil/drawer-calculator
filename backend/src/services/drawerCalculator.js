@@ -41,6 +41,11 @@ function validateInput(config) {
     errors.push('Side panel thickness must be a non-negative number');
   }
 
+  // Optional: drawer depth
+  if (config.drawerDepth !== undefined && (typeof config.drawerDepth !== 'number' || config.drawerDepth <= 0)) {
+    errors.push('Drawer depth must be a positive number');
+  }
+
   // Check assembly method exists
   const method = getMethodById(config.assemblyMethod);
   if (!method) {
@@ -177,6 +182,7 @@ function calculateDrawerDimensions(config) {
     frontBackPieceLength: horizontalBreakdown.frontBackPieceLength,
     drawerHeight: verticalBreakdown.drawers[0]?.height || 0,
     totalDrawerHeight: verticalBreakdown.totalDrawerHeight,
+    ...(config.drawerDepth !== undefined ? { sidePieceLength: config.drawerDepth } : {}),
     horizontalBreakdown,
     verticalBreakdown,
     isValid,
