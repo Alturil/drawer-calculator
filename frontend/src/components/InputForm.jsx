@@ -1,4 +1,4 @@
-export default function InputForm({ values, onChange, onBlur, onSubmit, loading, assemblyMethods = [], fieldErrors = {}, isFormValid = true }) {
+export default function InputForm({ values, onChange, onBlur, onSubmit, loading, assemblyMethods = [], fieldErrors = {}, isFormValid = true, unit = 'mm' }) {
   function handleChange(e) {
     const { name, value } = e.target;
     onChange(name, value === '' ? '' : Number(value));
@@ -22,7 +22,7 @@ export default function InputForm({ values, onChange, onBlur, onSubmit, loading,
       <div className="form-section">
         <h2>Cavity Dimensions</h2>
         <div className="field-row">
-          <label htmlFor="cavityWidth">Width (mm)</label>
+          <label htmlFor="cavityWidth">Width ({unit})</label>
           <div>
             <input
               id="cavityWidth"
@@ -43,7 +43,7 @@ export default function InputForm({ values, onChange, onBlur, onSubmit, loading,
           </div>
         </div>
         <div className="field-row">
-          <label htmlFor="cavityHeight">Height (mm)</label>
+          <label htmlFor="cavityHeight">Height ({unit})</label>
           <div>
             <input
               id="cavityHeight"
@@ -103,6 +103,28 @@ export default function InputForm({ values, onChange, onBlur, onSubmit, loading,
             </select>
           </div>
         )}
+        <div className="field-row">
+          <label htmlFor="drawerDepth">Drawer Depth ({unit})</label>
+          <div>
+            <input
+              id="drawerDepth"
+              name="drawerDepth"
+              type="number"
+              min="0.1"
+              step="0.1"
+              value={values.drawerDepth}
+              onChange={handleChange}
+              onBlur={() => onBlur('drawerDepth')}
+              placeholder="optional"
+              {...fieldProps('drawerDepth')}
+            />
+            {fieldErrors.drawerDepth && (
+              <span id="drawerDepth-error" className="field-error" role="alert">
+                {fieldErrors.drawerDepth}
+              </span>
+            )}
+          </div>
+        </div>
       </div>
 
       <button type="submit" className="calculate-btn" disabled={loading || !isFormValid}>
