@@ -2,20 +2,21 @@
 
 ## 🎯 Current Status & Next Steps
 
-**Current Phase:** Phase 4 Complete ✅ → Moving to Phase 5 📋
+**Current Phase:** Phase 5 Complete ✅ → Moving to Phase 6 📋
 
 **What's Done:**
 - ✅ Backend API fully implemented and tested (Node.js + Express)
 - ✅ Core calculation logic with proper terminology (front/back piece length)
-- ✅ 20 unit tests, all passing
+- ✅ 23 unit tests, all passing
 - ✅ Four API endpoints operational
 - ✅ React + Vite frontend with full results display
 - ✅ Frontend validation, live recalculation, assembly method selector, SpacingConfig UX, accessibility
 - ✅ SVG diagram, cut list, print layout, JSON export (Phase 4)
+- ✅ Unit toggle (mm/in), drawer depth input, side piece length, clipboard copy (Phase 5)
 
 **Next Phase: Future Enhancements**
-To resume: See "Phase 5" section below for detailed tasks — multiple assembly methods, non-equal drawer heights, unit toggle.
-See `docs/plans/` for implementation plans.
+To resume: See "Phase 6" section below for ideas.
+See `docs/plans/` for previous implementation plans.
 
 ---
 
@@ -387,16 +388,24 @@ What was implemented:
 
 ---
 
-### Phase 5: Future Enhancements (Post-MVP)
+### Phase 5: Small Wins ✅ COMPLETED
+
+What was implemented:
+1. ✅ **Unit toggle** — mm/in segmented control in header; all values convert on toggle; API always receives mm
+2. ✅ **Drawer depth input** — optional field in Drawer Configuration; backend returns `sidePieceLength`
+3. ✅ **Clipboard copy** — "Copy Cut List" button in ExportBar copies formatted text via `navigator.clipboard`
+
+**Design doc:** `docs/plans/2026-02-26-phase5-design.md`
+**Implementation plan:** `docs/plans/2026-02-26-phase5-implementation.md`
+
+---
+
+### Phase 6: Future Enhancements (Post-MVP)
 Ideas for future development:
 - Support for different assembly methods (rabbet joint, dado joint)
 - Non-equal drawer heights (custom ratios)
 - Drawer face calculations
-- Material cut list generation
-- Unit system toggle (metric/imperial)
 - Save/load configurations (localStorage or database)
-- Database persistence for user projects
-- Side piece length calculation (requires drawer depth input)
 
 ## Design Considerations for Future Extensibility
 

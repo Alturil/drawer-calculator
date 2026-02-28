@@ -4,17 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current Implementation Status
 
-**Phase:** Phase 4 Complete ✅ → Phase 5 Next 📋
+**Phase:** Phase 5 Complete ✅ → Phase 6 Next 📋
 
 **Completed:**
 - Backend API fully operational (see `backend/` directory)
 - React + Vite frontend implemented (see `frontend/` directory)
-- All backend tests passing (run `cd backend && npm test`)
+- All backend tests passing (run `cd backend && npm test`) — 23 tests
 - Frontend validation, live recalculation, assembly method selector, SpacingConfig UX, accessibility
 - SVG diagram (DrawerDiagram.jsx), cut list, print layout, JSON download export (Phase 4)
+- Unit toggle (mm/in), drawer depth input, side piece length, clipboard copy (Phase 5)
 
 **To Resume Development:**
-See `PROJECT_PLAN.md` for detailed next steps. Phase 5 involves multiple assembly methods, non-equal drawer heights, unit system toggle, clipboard copy, and drawer depth/side piece calculation.
+See `PROJECT_PLAN.md` for ideas. Phase 6 involves multiple assembly methods, non-equal drawer heights, and save/load configurations.
 
 ---
 
@@ -109,11 +110,16 @@ backend/
 frontend/
 ├── src/
 │   ├── components/
-│   │   ├── InputForm.jsx         # Cavity dims + drawer count inputs
+│   │   ├── InputForm.jsx         # Cavity dims, drawer count, drawer depth inputs
 │   │   ├── SpacingConfig.jsx     # Collapsible advanced spacing options
-│   │   └── ResultsDisplay.jsx    # Results summary + breakdowns
+│   │   ├── ResultsDisplay.jsx    # Results summary + breakdowns + cut list
+│   │   ├── DrawerDiagram.jsx     # SVG layout diagram
+│   │   ├── ExportBar.jsx         # Print, Download JSON, Copy Cut List
+│   │   └── UnitToggle.jsx        # mm/in segmented control
 │   ├── services/
-│   │   └── api.js                # API client (fetchDefaults, calculate)
+│   │   └── api.js                # API client (fetchDefaults, fetchAssemblyMethods, calculate)
+│   ├── utils/
+│   │   └── units.js              # toMm, fromMm, fmtUnit, NUMERIC_FORM_KEYS
 │   ├── App.jsx                   # Root component + state management
 │   ├── App.css                   # Application styles
 │   └── index.css                 # Base/reset styles
@@ -183,7 +189,7 @@ cavity width - (slide spacing × 2) - (side panel thickness × 2)
 
 **Backend unit tests:**
 ```bash
-cd backend && npm test   # 20 tests, all must pass
+cd backend && npm test   # 23 tests, all must pass
 ```
 
 Tests cover:
@@ -204,23 +210,22 @@ All tests must pass and the frontend must build cleanly before committing change
 
 ## Development Notes
 
-- **Metric system:** All measurements in millimeters
+- **Unit system:** mm/in toggle in header; API always receives mm; `frontend/src/utils/units.js` handles conversion
+- **Drawer depth:** Optional input in Drawer Configuration; produces `sidePieceLength` in result
 - **Equal drawer sizes:** Current implementation assumes all drawers are equal height
 - **Extensibility:** The system is designed to support:
-  - Multiple assembly methods (future — Phase 5)
-  - Non-equal drawer heights (future — Phase 5)
-  - Drawer face calculations (future — Phase 5)
-  - Unit system toggle (future — Phase 5)
-  - Side piece length calculation when drawer depth is added (future — Phase 5)
+  - Multiple assembly methods (future — Phase 6)
+  - Non-equal drawer heights (future — Phase 6)
+  - Drawer face calculations (future — Phase 6)
+  - Save/load configurations (future — Phase 6)
 
 ---
 
-## Phase 5 Next Steps
+## Phase 6 Next Steps
 
-See `PROJECT_PLAN.md` Phase 5 section for the full task list. Key items:
+See `PROJECT_PLAN.md` Phase 6 section for ideas. Key items:
 
 1. **Multiple assembly methods** — rabbet joint, dado joint, face frame support
 2. **Non-equal drawer heights** — custom height ratios per drawer
-3. **Unit system toggle** — metric (mm) / imperial (inches) display
-4. **Clipboard copy** — copy formatted results text to clipboard
-5. **Drawer depth input** — side piece length calculation once drawer depth is provided
+3. **Drawer face calculations** — face dimensions based on drawer box + reveal
+4. **Save/load configurations** — localStorage or database persistence
