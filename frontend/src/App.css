@@ -7,8 +7,14 @@
 }
 
 .app-header {
-  text-align: center;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   margin-bottom: 2rem;
+}
+
+.app-header-text {
+  text-align: center;
 }
 
 .app-header h1 {
@@ -422,6 +428,44 @@
   color: #999;
   font-style: italic;
   font-size: 0.85rem;
+}
+
+/* ── Unit toggle ──────────────────────────────────────── */
+
+.unit-toggle {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0;
+}
+
+.unit-btn {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #bcc3d0;
+  background: #fafbfc;
+  color: #555;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.unit-btn:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.unit-btn:last-child {
+  border-radius: 0 6px 6px 0;
+  border-left: none;
+}
+
+.unit-btn--active {
+  background: #4a6fa5;
+  color: #fff;
+  border-color: #4a6fa5;
+}
+
+.unit-btn--active + .unit-btn {
+  border-left: 1px solid #4a6fa5;
 }
 
 /* ── Print styles ─────────────────────────────────────── */
