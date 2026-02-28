@@ -6,6 +6,8 @@ import { fetchDefaults, fetchAssemblyMethods, calculate } from './services/api';
 import './App.css';
 import DrawerDiagram from './components/DrawerDiagram';
 import ExportBar from './components/ExportBar';
+import UnitToggle from './components/UnitToggle';
+import { toMm, fromMm, fmtUnit, NUMERIC_FORM_KEYS } from './utils/units';
 
 const EMPTY_DEFAULTS = {
   bottomSpacing: 50,
@@ -21,6 +23,7 @@ function buildInitialForm(defaults) {
     cavityWidth: '',
     cavityHeight: '',
     numberOfDrawers: '',
+    drawerDepth: '',
     ...defaults,
   };
 }
@@ -40,6 +43,9 @@ function validate(form) {
   ) {
     errors.numberOfDrawers = 'Required — must be a whole number ≥ 1';
   }
+  if (form.drawerDepth !== '' && (isNaN(Number(form.drawerDepth)) || Number(form.drawerDepth) <= 0)) {
+    errors.drawerDepth = 'Must be a positive number';
+  }
   return errors;
 }
 
@@ -54,12 +60,21 @@ export default function App() {
   const [assemblyMethods, setAssemblyMethods] = useState([]);
   const [spacingOpen, setSpacingOpen] = useState(false);
   const [touched, setTouched] = useState({});
+  const [unit, setUnit] = useState('mm');
+  const [copied, setCopied] = useState(false);
 
   const fieldErrors = validate(form);
   const isFormValid = Object.keys(fieldErrors).length === 0;
 
   const visibleFieldErrors = Object.fromEntries(
     Object.entries(fieldErrors).filter(([key]) => touched[key])
+  );
+
+  // Defaults converted to display unit for SpacingConfig comparison
+  const displayDefaults = Object.fromEntries(
+    Object.entries(defaults).map(([k, v]) =>
+      typeof v === 'number' ? [k, parseFloat(fromMm(v, unit).toFixed(4))] : [k, v]
+    )
   );
 
   useEffect(() => {
@@ -83,7 +98,22 @@ export default function App() {
   }
 
   function handleReset() {
-    setForm((f) => ({ ...f, ...defaults }));
+    setForm(f => ({ ...f, ...displayDefaults }));
+  }
+
+  function handleUnitChange(newUnit) {
+    if (newUnit === unit) return;
+    setForm(f => {
+      const converted = { ...f };
+      for (const key of NUMERIC_FORM_KEYS) {
+        if (f[key] !== '' && f[key] !== null && !isNaN(Number(f[key]))) {
+          const mmVal = toMm(Number(f[key]), unit);
+          converted[key] = parseFloat(fromMm(mmVal, newUnit).toFixed(newUnit === 'in' ? 4 : 2));
+        }
+      }
+      return converted;
+    });
+    setUnit(newUnit);
   }
 
   function handleDownloadJSON() {
@@ -98,13 +128,38 @@ export default function App() {
     URL.revokeObjectURL(url);
   }
 
+  async function handleCopyCutList() {
+    if (!result) return;
+    const n = result.verticalBreakdown.drawers.length;
+    const sideLength = result.sidePieceLength != null
+      ? `${fmtUnit(result.sidePieceLength, unit)} ${unit}`
+      : 'N/A — depth not entered';
+    const text = [
+      'Cut List',
+      `Front piece:  ${n} \u00d7 ${fmtUnit(result.frontBackPieceLength, unit)} ${unit}`,
+      `Back piece:   ${n} \u00d7 ${fmtUnit(result.frontBackPieceLength, unit)} ${unit}`,
+      `Side piece:   ${n * 2} \u00d7 ${sideLength}`,
+    ].join('\n');
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  }
+
   const runCalculation = useCallback(async () => {
     setLoading(true);
     setResult(null);
     setWarnings([]);
     setErrors([]);
     try {
-      const data = await calculate(form);
+      const mmForm = { ...form };
+      for (const key of NUMERIC_FORM_KEYS) {
+        if (form[key] !== '' && !isNaN(Number(form[key]))) {
+          mmForm[key] = toMm(Number(form[key]), unit);
+        }
+      }
+      // drawerDepth is optional — omit if empty
+      if (form.drawerDepth === '') delete mmForm.drawerDepth;
+      const data = await calculate(mmForm);
       if (data.success) {
         setResult(data.result);
         setWarnings(data.warnings || []);
@@ -116,7 +171,7 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }, [form]);
+  }, [form, unit]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -133,8 +188,12 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Drawer Calculator</h1>
-        <p>Calculate drawer box dimensions for cabinet construction</p>
+        <div />
+        <div className="app-header-text">
+          <h1>Drawer Calculator</h1>
+          <p>Calculate drawer box dimensions for cabinet construction</p>
+        </div>
+        <UnitToggle unit={unit} onChange={handleUnitChange} />
       </header>
 
       <main className="app-main">
@@ -150,23 +209,25 @@ export default function App() {
             assemblyMethods={assemblyMethods}
             fieldErrors={visibleFieldErrors}
             isFormValid={isFormValid}
+            unit={unit}
           />
           <SpacingConfig
             values={form}
-            defaults={defaults}
+            defaults={displayDefaults}
             onChange={handleChange}
             onReset={handleReset}
             open={spacingOpen}
             onToggle={() => setSpacingOpen((o) => !o)}
+            unit={unit}
           />
         </section>
 
         <section className="results-panel">
-          <ResultsDisplay result={result} warnings={warnings} errors={errors} />
+          <ResultsDisplay result={result} warnings={warnings} errors={errors} unit={unit} />
         </section>
 
-        {result && <DrawerDiagram result={result} />}
-        {result && <ExportBar onDownloadJSON={handleDownloadJSON} />}
+        {result && <DrawerDiagram result={result} unit={unit} />}
+        {result && <ExportBar onDownloadJSON={handleDownloadJSON} onCopyCutList={handleCopyCutList} copied={copied} />}
       </main>
     </div>
   );
