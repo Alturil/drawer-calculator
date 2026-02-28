@@ -1,10 +1,7 @@
 import { Fragment } from 'react';
+import { fmtUnit } from '../utils/units';
 
-function fmt(n) {
-  return typeof n === 'number' ? n.toFixed(1) : n;
-}
-
-export default function ResultsDisplay({ result, warnings, errors }) {
+export default function ResultsDisplay({ result, warnings, errors, unit = 'mm' }) {
   if (errors && errors.length > 0) {
     return (
       <div className="results results--error">
@@ -36,11 +33,11 @@ export default function ResultsDisplay({ result, warnings, errors }) {
       <div className="summary-grid">
         <div className="summary-card">
           <span className="summary-label">Front/Back Piece Length</span>
-          <span className="summary-value">{fmt(frontBackPieceLength)} mm</span>
+          <span className="summary-value">{fmtUnit(frontBackPieceLength, unit)} {unit}</span>
         </div>
         <div className="summary-card">
           <span className="summary-label">Drawer Height</span>
-          <span className="summary-value">{fmt(drawerHeight)} mm</span>
+          <span className="summary-value">{fmtUnit(drawerHeight, unit)} {unit}</span>
         </div>
       </div>
 
@@ -48,12 +45,12 @@ export default function ResultsDisplay({ result, warnings, errors }) {
         <h3>Horizontal Breakdown</h3>
         <table>
           <tbody>
-            <tr><td>Left Slide Space</td><td>{fmt(horizontalBreakdown.leftSlideSpace)} mm</td></tr>
-            <tr><td>Left Side Panel</td><td>{fmt(horizontalBreakdown.leftSidePanelThickness)} mm</td></tr>
-            <tr><td>Front/Back Piece Length</td><td>{fmt(horizontalBreakdown.frontBackPieceLength)} mm</td></tr>
-            <tr><td>Right Side Panel</td><td>{fmt(horizontalBreakdown.rightSidePanelThickness)} mm</td></tr>
-            <tr><td>Right Slide Space</td><td>{fmt(horizontalBreakdown.rightSlideSpace)} mm</td></tr>
-            <tr className="total-row"><td>Total</td><td>{fmt(horizontalBreakdown.total)} mm</td></tr>
+            <tr><td>Left Slide Space</td><td>{fmtUnit(horizontalBreakdown.leftSlideSpace, unit)} {unit}</td></tr>
+            <tr><td>Left Side Panel</td><td>{fmtUnit(horizontalBreakdown.leftSidePanelThickness, unit)} {unit}</td></tr>
+            <tr><td>Front/Back Piece Length</td><td>{fmtUnit(horizontalBreakdown.frontBackPieceLength, unit)} {unit}</td></tr>
+            <tr><td>Right Side Panel</td><td>{fmtUnit(horizontalBreakdown.rightSidePanelThickness, unit)} {unit}</td></tr>
+            <tr><td>Right Slide Space</td><td>{fmtUnit(horizontalBreakdown.rightSlideSpace, unit)} {unit}</td></tr>
+            <tr className="total-row"><td>Total</td><td>{fmtUnit(horizontalBreakdown.total, unit)} {unit}</td></tr>
           </tbody>
         </table>
       </div>
@@ -62,20 +59,20 @@ export default function ResultsDisplay({ result, warnings, errors }) {
         <h3>Vertical Breakdown</h3>
         <table>
           <tbody>
-            <tr><td>Bottom Spacing</td><td>{fmt(verticalBreakdown.bottomSpacing)} mm</td></tr>
+            <tr><td>Bottom Spacing</td><td>{fmtUnit(verticalBreakdown.bottomSpacing, unit)} {unit}</td></tr>
             {verticalBreakdown.drawers.map((d, i) => (
               <Fragment key={i}>
-                <tr><td>Drawer {d.index}</td><td>{fmt(d.height)} mm</td></tr>
+                <tr><td>Drawer {d.index}</td><td>{fmtUnit(d.height, unit)} {unit}</td></tr>
                 {i < verticalBreakdown.drawers.length - 1 && (
                   <tr>
                     <td>Gap {d.index}–{d.index + 1}</td>
-                    <td>{fmt(verticalBreakdown.spacingBetweenDrawers[i])} mm</td>
+                    <td>{fmtUnit(verticalBreakdown.spacingBetweenDrawers[i], unit)} {unit}</td>
                   </tr>
                 )}
               </Fragment>
             ))}
-            <tr><td>Top Spacing</td><td>{fmt(verticalBreakdown.topSpacing)} mm</td></tr>
-            <tr className="total-row"><td>Total</td><td>{fmt(verticalBreakdown.total)} mm</td></tr>
+            <tr><td>Top Spacing</td><td>{fmtUnit(verticalBreakdown.topSpacing, unit)} {unit}</td></tr>
+            <tr className="total-row"><td>Total</td><td>{fmtUnit(verticalBreakdown.total, unit)} {unit}</td></tr>
           </tbody>
         </table>
       </div>
@@ -94,17 +91,21 @@ export default function ResultsDisplay({ result, warnings, errors }) {
             <tr>
               <td>Front piece</td>
               <td>{verticalBreakdown.drawers.length}</td>
-              <td>{fmt(frontBackPieceLength)} mm</td>
+              <td>{fmtUnit(frontBackPieceLength, unit)} {unit}</td>
             </tr>
             <tr>
               <td>Back piece</td>
               <td>{verticalBreakdown.drawers.length}</td>
-              <td>{fmt(frontBackPieceLength)} mm</td>
+              <td>{fmtUnit(frontBackPieceLength, unit)} {unit}</td>
             </tr>
             <tr>
               <td>Side piece</td>
               <td>{verticalBreakdown.drawers.length * 2}</td>
-              <td className="na-cell">N/A — depth not entered</td>
+              <td className={result.sidePieceLength != null ? undefined : 'na-cell'}>
+                {result.sidePieceLength != null
+                  ? `${fmtUnit(result.sidePieceLength, unit)} ${unit}`
+                  : 'N/A — depth not entered'}
+              </td>
             </tr>
           </tbody>
         </table>
