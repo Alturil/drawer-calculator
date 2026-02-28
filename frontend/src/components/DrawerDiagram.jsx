@@ -1,3 +1,5 @@
+import { fmtUnit } from '../utils/units';
+
 // Dimensions
 const VERT_W = 260;   // SVG canvas width (rect + label area)
 const VERT_H = 300;   // SVG canvas height
@@ -21,10 +23,6 @@ const ZONE_COLORS = {
   drawerBox: '#d6e4f7',
 };
 
-function fmt(n) {
-  return typeof n === 'number' ? n.toFixed(1) : String(n);
-}
-
 /**
  * Scale an array of mm values into pixel sizes that fill availPx,
  * with each zone having at least MIN_PX pixels.
@@ -38,7 +36,7 @@ function scaleZones(mmValues, availPx) {
   return clamped.map(px => px * scale);
 }
 
-export default function DrawerDiagram({ result }) {
+export default function DrawerDiagram({ result, unit = 'mm' }) {
   if (!result) return null;
 
   const { verticalBreakdown, horizontalBreakdown } = result;
@@ -48,7 +46,7 @@ export default function DrawerDiagram({ result }) {
   vZones.push({
     type: 'spacing',
     line1: 'Top spacing',
-    line2: `${fmt(verticalBreakdown.topSpacing)} mm`,
+    line2: `${fmtUnit(verticalBreakdown.topSpacing, unit)} ${unit}`,
     mm: verticalBreakdown.topSpacing,
   });
   for (let i = verticalBreakdown.drawers.length - 1; i >= 0; i--) {
@@ -56,7 +54,7 @@ export default function DrawerDiagram({ result }) {
     vZones.push({
       type: 'drawer',
       line1: `Drawer ${d.index}`,
-      line2: `${fmt(d.height)} mm`,
+      line2: `${fmtUnit(d.height, unit)} ${unit}`,
       mm: d.height,
     });
     if (i > 0) {
@@ -64,7 +62,7 @@ export default function DrawerDiagram({ result }) {
       vZones.push({
         type: 'gap',
         line1: 'Gap',
-        line2: `${fmt(gap)} mm`,
+        line2: `${fmtUnit(gap, unit)} ${unit}`,
         mm: gap,
       });
     }
@@ -72,7 +70,7 @@ export default function DrawerDiagram({ result }) {
   vZones.push({
     type: 'spacing',
     line1: 'Bottom spacing',
-    line2: `${fmt(verticalBreakdown.bottomSpacing)} mm`,
+    line2: `${fmtUnit(verticalBreakdown.bottomSpacing, unit)} ${unit}`,
     mm: verticalBreakdown.bottomSpacing,
   });
 
@@ -91,11 +89,11 @@ export default function DrawerDiagram({ result }) {
   // ── Horizontal zones (left → right in visual) ────────────────────────────
   const hb = horizontalBreakdown;
   const hZones = [
-    { type: 'slide',     line1: 'Slide',      line2: `${fmt(hb.leftSlideSpace)} mm`,         mm: hb.leftSlideSpace },
-    { type: 'panel',     line1: 'Panel',       line2: `${fmt(hb.leftSidePanelThickness)} mm`, mm: hb.leftSidePanelThickness },
-    { type: 'drawerBox', line1: 'Drawer box',  line2: `${fmt(hb.frontBackPieceLength)} mm`,   mm: hb.frontBackPieceLength },
-    { type: 'panel',     line1: 'Panel',       line2: `${fmt(hb.rightSidePanelThickness)} mm`,mm: hb.rightSidePanelThickness },
-    { type: 'slide',     line1: 'Slide',       line2: `${fmt(hb.rightSlideSpace)} mm`,        mm: hb.rightSlideSpace },
+    { type: 'slide',     line1: 'Slide',      line2: `${fmtUnit(hb.leftSlideSpace, unit)} ${unit}`,         mm: hb.leftSlideSpace },
+    { type: 'panel',     line1: 'Panel',       line2: `${fmtUnit(hb.leftSidePanelThickness, unit)} ${unit}`, mm: hb.leftSidePanelThickness },
+    { type: 'drawerBox', line1: 'Drawer box',  line2: `${fmtUnit(hb.frontBackPieceLength, unit)} ${unit}`,   mm: hb.frontBackPieceLength },
+    { type: 'panel',     line1: 'Panel',       line2: `${fmtUnit(hb.rightSidePanelThickness, unit)} ${unit}`,mm: hb.rightSidePanelThickness },
+    { type: 'slide',     line1: 'Slide',       line2: `${fmtUnit(hb.rightSlideSpace, unit)} ${unit}`,        mm: hb.rightSlideSpace },
   ];
 
   const hAvail = HORIZ_W - HORIZ_PAD * 2;
