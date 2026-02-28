@@ -1,12 +1,14 @@
-const FIELDS = [
-  { name: 'bottomSpacing', label: 'Bottom Spacing (mm)' },
-  { name: 'topSpacing', label: 'Top Spacing (mm)' },
-  { name: 'drawerSpacing', label: 'Spacing Between Drawers (mm)' },
-  { name: 'slideSpacing', label: 'Slide Spacing per Side (mm)' },
-  { name: 'sidePanelThickness', label: 'Side Panel Thickness (mm)' },
-];
+function getFields(unit) {
+  return [
+    { name: 'bottomSpacing',      label: `Bottom Spacing (${unit})` },
+    { name: 'topSpacing',         label: `Top Spacing (${unit})` },
+    { name: 'drawerSpacing',      label: `Spacing Between Drawers (${unit})` },
+    { name: 'slideSpacing',       label: `Slide Spacing per Side (${unit})` },
+    { name: 'sidePanelThickness', label: `Side Panel Thickness (${unit})` },
+  ];
+}
 
-export default function SpacingConfig({ values, defaults, onChange, onReset, open, onToggle }) {
+export default function SpacingConfig({ values, defaults, onChange, onReset, open, onToggle, unit = 'mm' }) {
   function handleChange(e) {
     const { name, value } = e.target;
     onChange(name, value === '' ? '' : Number(value));
@@ -30,7 +32,7 @@ export default function SpacingConfig({ values, defaults, onChange, onReset, ope
 
       {open && (
         <div className="spacing-fields" id="spacing-fields">
-          {FIELDS.map(({ name, label }) => {
+          {getFields(unit).map(({ name, label }) => {
             const modified = isModified(name);
             return (
               <div className="field-row" key={name}>
