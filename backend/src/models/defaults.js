@@ -13,7 +13,9 @@ const defaults = {
   sidePanelThickness: 18,
 
   // Default assembly method
-  assemblyMethod: 'butt_join'
+  assemblyMethod: 'butt_join',
+  faceType: 'inset',
+  reveal: 3,
 };
 
 /**

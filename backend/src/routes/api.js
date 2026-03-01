@@ -8,6 +8,7 @@ const router = express.Router();
 const { calculateDrawerDimensions } = require('../services/drawerCalculator');
 const { getAllMethods } = require('../models/assemblyMethods');
 const { getDefaults } = require('../models/defaults');
+const { getAllFaceTypes } = require('../models/faceTypes');
 
 /**
  * POST /api/calculate
@@ -58,6 +59,26 @@ router.get('/assembly-methods', (req, res) => {
     res.status(500).json({
       success: false,
       errors: ['Internal server error fetching assembly methods']
+    });
+  }
+});
+
+/**
+ * GET /api/face-types
+ * Get all available face types
+ */
+router.get('/face-types', (req, res) => {
+  try {
+    const faceTypes = getAllFaceTypes();
+    res.json({
+      success: true,
+      faceTypes
+    });
+  } catch (error) {
+    console.error('Error fetching face types:', error);
+    res.status(500).json({
+      success: false,
+      errors: ['Internal server error fetching face types']
     });
   }
 });
