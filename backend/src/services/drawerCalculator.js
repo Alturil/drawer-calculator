@@ -46,6 +46,28 @@ function validateInput(config) {
     errors.push('Drawer depth must be a positive number');
   }
 
+  // Optional: drawerHeights
+  if (config.drawerHeights !== undefined) {
+    if (!Array.isArray(config.drawerHeights)) {
+      errors.push('drawerHeights must be an array');
+    } else if (Number.isInteger(config.numberOfDrawers) && config.drawerHeights.length !== config.numberOfDrawers) {
+      errors.push('drawerHeights length must match numberOfDrawers');
+    } else {
+      for (const spec of config.drawerHeights) {
+        if (spec !== null) {
+          if (typeof spec.value !== 'number' || spec.value <= 0) {
+            errors.push('Each drawer height value must be a positive number');
+            break;
+          }
+          if (spec.unit !== 'mm' && spec.unit !== 'pct') {
+            errors.push('Each drawer height unit must be "mm" or "pct"');
+            break;
+          }
+        }
+      }
+    }
+  }
+
   // Check assembly method exists
   const method = getMethodById(config.assemblyMethod);
   if (!method) {
@@ -88,30 +110,31 @@ function calculateHorizontal(config) {
 
 /**
  * Calculate vertical dimensions (drawer heights)
- * Available height distributed equally among drawers
+ * Supports equal distribution or per-drawer height specs (mm or pct of available height)
  */
 function calculateVertical(config) {
-  const { cavityHeight, numberOfDrawers, bottomSpacing, topSpacing, drawerSpacing } = config;
+  const { cavityHeight, numberOfDrawers, bottomSpacing, topSpacing, drawerSpacing, drawerHeights } = config;
 
-  // Calculate total spacing between drawers
   const totalInterDrawerSpacing = drawerSpacing * (numberOfDrawers - 1);
-
-  // Calculate available height for drawers
   const availableHeight = cavityHeight - bottomSpacing - topSpacing - totalInterDrawerSpacing;
 
-  // Calculate height per drawer (equal distribution)
-  const drawerHeight = availableHeight / numberOfDrawers;
+  const specs = drawerHeights || new Array(numberOfDrawers).fill(null);
 
-  // Build drawer array
-  const drawers = [];
-  for (let i = 1; i <= numberOfDrawers; i++) {
-    drawers.push({
-      index: i,
-      height: drawerHeight
-    });
-  }
+  const resolved = specs.map(spec => {
+    if (spec === null) return null;
+    if (spec.unit === 'pct') return (spec.value / 100) * availableHeight;
+    return spec.value;
+  });
 
-  // Build spacing array (spacing after each drawer except the last)
+  const specifiedSum = resolved.reduce((sum, h) => h !== null ? sum + h : sum, 0);
+  const autoCount = resolved.filter(h => h === null).length;
+  const autoHeight = autoCount > 0 ? (availableHeight - specifiedSum) / autoCount : 0;
+
+  const drawers = resolved.map((h, i) => ({
+    index: i + 1,
+    height: h !== null ? h : autoHeight,
+  }));
+
   const spacingBetweenDrawers = [];
   for (let i = 0; i < numberOfDrawers - 1; i++) {
     spacingBetweenDrawers.push(drawerSpacing);
@@ -123,8 +146,24 @@ function calculateVertical(config) {
     spacingBetweenDrawers,
     topSpacing,
     total: cavityHeight,
-    totalDrawerHeight: availableHeight
+    totalDrawerHeight: drawers.reduce((sum, d) => sum + d.height, 0),
   };
+}
+
+/**
+ * Calculate drawer face dimensions for the given face type
+ * For inset: faceWidth = cavityWidth - 2*reveal, faceHeight = drawerHeight per drawer
+ */
+function calculateFaces(config, drawers) {
+  const { type, reveal } = config.faceConfig || { type: 'inset', reveal: 3 };
+  if (type === 'inset') {
+    return drawers.map(d => ({
+      index: d.index,
+      faceWidth: config.cavityWidth - 2 * reveal,
+      faceHeight: d.height,
+    }));
+  }
+  return [];
 }
 
 /**
@@ -141,11 +180,10 @@ function validateResults(horizontal, vertical) {
     warnings.push('Drawer box front/back piece length is very small (< 50mm). Consider increasing cavity width or reducing material thicknesses.');
   }
 
-  // Check if drawer height is positive
-  const drawerHeight = vertical.drawers[0]?.height || 0;
-  if (drawerHeight <= 0) {
+  const minDrawerHeight = Math.min(...vertical.drawers.map(d => d.height));
+  if (minDrawerHeight <= 0) {
     errors.push('Insufficient cavity height for drawers. Reduce spacing or number of drawers.');
-  } else if (drawerHeight < 50) {
+  } else if (minDrawerHeight < 50) {
     warnings.push('Drawer height is very small (< 50mm). Consider increasing cavity height or reducing number of drawers.');
   }
 
@@ -174,20 +212,31 @@ function calculateDrawerDimensions(config) {
   // Validate results
   const { errors, warnings } = validateResults(horizontalBreakdown, verticalBreakdown);
 
+  // Face calculations
+  const faceConfig = config.faceConfig || { type: 'inset', reveal: 3 };
+  const drawerFaces = calculateFaces(config, verticalBreakdown.drawers);
+  if (faceConfig.reveal * 2 > config.drawerSpacing && config.numberOfDrawers > 1) {
+    warnings.push('Reveal is larger than half the drawer spacing — faces may visually overlap.');
+  }
+
   const isValid = errors.length === 0;
+
+  const allSameHeight = verticalBreakdown.drawers.every(
+    d => d.height === verticalBreakdown.drawers[0].height
+  );
 
   // Build result object
   const result = {
-    // Drawer box dimensions (the box is made of front, back, and side pieces)
     frontBackPieceLength: horizontalBreakdown.frontBackPieceLength,
-    drawerHeight: verticalBreakdown.drawers[0]?.height || 0,
+    drawerHeight: allSameHeight ? (verticalBreakdown.drawers[0]?.height || 0) : null,
     totalDrawerHeight: verticalBreakdown.totalDrawerHeight,
     ...(config.drawerDepth !== undefined ? { sidePieceLength: config.drawerDepth } : {}),
+    drawerFaces,
     horizontalBreakdown,
     verticalBreakdown,
     isValid,
     errors,
-    warnings
+    warnings,
   };
 
   return {
@@ -203,5 +252,6 @@ module.exports = {
   validateInput,
   calculateHorizontal,
   calculateVertical,
+  calculateFaces,
   validateResults
 };

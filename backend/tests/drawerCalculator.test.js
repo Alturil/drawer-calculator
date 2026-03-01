@@ -99,6 +99,50 @@ describe('Drawer Calculator Service', () => {
       expect(errors.length).toBeGreaterThan(0);
       expect(errors[0]).toContain('Unknown assembly method');
     });
+
+    test('should accept valid drawerHeights array', () => {
+      const config = {
+        cavityWidth: 600, cavityHeight: 800, numberOfDrawers: 3,
+        bottomSpacing: 50, topSpacing: 50, drawerSpacing: 20,
+        slideSpacing: 12.7, sidePanelThickness: 18, assemblyMethod: 'butt_join',
+        drawerHeights: [{ value: 150, unit: 'mm' }, null, { value: 30, unit: 'pct' }],
+      };
+      expect(validateInput(config)).toHaveLength(0);
+    });
+
+    test('should error if drawerHeights length does not match numberOfDrawers', () => {
+      const config = {
+        cavityWidth: 600, cavityHeight: 800, numberOfDrawers: 3,
+        bottomSpacing: 50, topSpacing: 50, drawerSpacing: 20,
+        slideSpacing: 12.7, sidePanelThickness: 18, assemblyMethod: 'butt_join',
+        drawerHeights: [{ value: 150, unit: 'mm' }],
+      };
+      const errors = validateInput(config);
+      expect(errors.length).toBeGreaterThan(0);
+      expect(errors[0]).toMatch(/length/i);
+    });
+
+    test('should error if a drawerHeights entry has non-positive value', () => {
+      const config = {
+        cavityWidth: 600, cavityHeight: 800, numberOfDrawers: 2,
+        bottomSpacing: 50, topSpacing: 50, drawerSpacing: 20,
+        slideSpacing: 12.7, sidePanelThickness: 18, assemblyMethod: 'butt_join',
+        drawerHeights: [{ value: -50, unit: 'mm' }, null],
+      };
+      const errors = validateInput(config);
+      expect(errors.length).toBeGreaterThan(0);
+    });
+
+    test('should error if a drawerHeights entry has invalid unit', () => {
+      const config = {
+        cavityWidth: 600, cavityHeight: 800, numberOfDrawers: 2,
+        bottomSpacing: 50, topSpacing: 50, drawerSpacing: 20,
+        slideSpacing: 12.7, sidePanelThickness: 18, assemblyMethod: 'butt_join',
+        drawerHeights: [{ value: 100, unit: 'cm' }, null],
+      };
+      const errors = validateInput(config);
+      expect(errors.length).toBeGreaterThan(0);
+    });
   });
 
   describe('calculateHorizontal', () => {
@@ -192,6 +236,50 @@ describe('Drawer Calculator Service', () => {
       expect(result.drawers[0].index).toBe(1);
       expect(result.drawers[1].index).toBe(2);
       expect(result.drawers[2].index).toBe(3);
+    });
+
+    test('should use equal heights when drawerHeights is omitted (regression)', () => {
+      const config = {
+        cavityHeight: 800, numberOfDrawers: 4,
+        bottomSpacing: 50, topSpacing: 50, drawerSpacing: 20,
+      };
+      const result = calculateVertical(config);
+      expect(result.drawers.every(d => d.height === 160)).toBe(true);
+    });
+
+    test('should apply specified mm heights and distribute remainder equally', () => {
+      const config = {
+        cavityHeight: 800, numberOfDrawers: 4,
+        bottomSpacing: 50, topSpacing: 50, drawerSpacing: 20,
+        drawerHeights: [{ value: 200, unit: 'mm' }, null, null, null],
+      };
+      const result = calculateVertical(config);
+      expect(result.drawers[0].height).toBe(200);
+      expect(result.drawers[1].height).toBeCloseTo(440 / 3, 5);
+      expect(result.drawers[2].height).toBeCloseTo(440 / 3, 5);
+      expect(result.drawers[3].height).toBeCloseTo(440 / 3, 5);
+    });
+
+    test('should apply percentage heights correctly', () => {
+      const config = {
+        cavityHeight: 800, numberOfDrawers: 2,
+        bottomSpacing: 50, topSpacing: 50, drawerSpacing: 20,
+        drawerHeights: [{ value: 25, unit: 'pct' }, null],
+      };
+      const result = calculateVertical(config);
+      // available = 800 - 50 - 50 - 20 = 680; 25% = 170; auto = 510
+      expect(result.drawers[0].height).toBeCloseTo(170, 5);
+      expect(result.drawers[1].height).toBeCloseTo(510, 5);
+    });
+
+    test('should produce negative heights when specs exceed available space (caught by validateResults)', () => {
+      const config = {
+        cavityHeight: 800, numberOfDrawers: 3,
+        bottomSpacing: 50, topSpacing: 50, drawerSpacing: 20,
+        drawerHeights: [{ value: 400, unit: 'mm' }, { value: 400, unit: 'mm' }, null],
+      };
+      const result = calculateVertical(config);
+      expect(result.drawers[2].height).toBeLessThan(0);
     });
   });
 
@@ -400,5 +488,83 @@ describe('Drawer Calculator Service', () => {
       expect(result.success).toBe(false);
       expect(result.errors[0]).toMatch(/drawer depth/i);
     });
+  });
+});
+
+describe('face calculations (inset)', () => {
+  const baseConfig = {
+    cavityWidth: 600, cavityHeight: 800, numberOfDrawers: 2,
+    bottomSpacing: 50, topSpacing: 50, drawerSpacing: 20,
+    slideSpacing: 12.7, sidePanelThickness: 18, assemblyMethod: 'butt_join',
+  };
+
+  test('inset face width = cavityWidth - 2 * reveal', () => {
+    const result = calculateDrawerDimensions({
+      ...baseConfig,
+      faceConfig: { type: 'inset', reveal: 3 },
+    });
+    expect(result.success).toBe(true);
+    // available = 800 - 50 - 50 - 20 = 680; drawerHeight = 340
+    // faceWidth = 600 - 6 = 594
+    expect(result.result.drawerFaces).toHaveLength(2);
+    expect(result.result.drawerFaces[0].faceWidth).toBe(594);
+    expect(result.result.drawerFaces[0].faceHeight).toBe(340);
+    expect(result.result.drawerFaces[1].faceWidth).toBe(594);
+    expect(result.result.drawerFaces[1].faceHeight).toBe(340);
+  });
+
+  test('inset face height equals individual drawer height for non-equal drawers', () => {
+    const result = calculateDrawerDimensions({
+      ...baseConfig,
+      drawerHeights: [{ value: 200, unit: 'mm' }, null],
+      faceConfig: { type: 'inset', reveal: 3 },
+    });
+    expect(result.success).toBe(true);
+    // available = 680; drawer1 = 200; drawer2 = 480
+    expect(result.result.drawerFaces[0].faceHeight).toBe(200);
+    expect(result.result.drawerFaces[1].faceHeight).toBe(480);
+  });
+
+  test('defaults to inset reveal 3 when faceConfig omitted', () => {
+    const result = calculateDrawerDimensions(baseConfig);
+    expect(result.result.drawerFaces[0].faceWidth).toBe(594); // 600 - 6
+  });
+
+  test('reveal=0 produces faceWidth equal to cavityWidth', () => {
+    const result = calculateDrawerDimensions({
+      ...baseConfig,
+      faceConfig: { type: 'inset', reveal: 0 },
+    });
+    expect(result.result.drawerFaces[0].faceWidth).toBe(600);
+  });
+
+  test('adds warning when reveal*2 > drawerSpacing (faces would overlap)', () => {
+    const result = calculateDrawerDimensions({
+      ...baseConfig,
+      faceConfig: { type: 'inset', reveal: 15 }, // 30 > 20
+    });
+    expect(result.warnings.some(w => /overlap/i.test(w))).toBe(true);
+  });
+
+  test('no overlap warning for single drawer', () => {
+    const result = calculateDrawerDimensions({
+      ...baseConfig,
+      numberOfDrawers: 1,
+      faceConfig: { type: 'inset', reveal: 15 },
+    });
+    expect(result.warnings.some(w => /overlap/i.test(w))).toBe(false);
+  });
+
+  test('drawerHeight in result is null when heights differ', () => {
+    const result = calculateDrawerDimensions({
+      ...baseConfig,
+      drawerHeights: [{ value: 200, unit: 'mm' }, null],
+    });
+    expect(result.result.drawerHeight).toBeNull();
+  });
+
+  test('drawerHeight in result is a number when heights are equal', () => {
+    const result = calculateDrawerDimensions(baseConfig);
+    expect(typeof result.result.drawerHeight).toBe('number');
   });
 });
