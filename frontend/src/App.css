@@ -498,3 +498,46 @@
     font-size: 1.4rem;
   }
 }
+
+/* ── Drawer Heights & Faces ───────────────────────────── */
+.drawer-heights,
+.drawer-faces {
+  margin-top: 0.5rem;
+}
+
+.heights-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.5rem;
+}
+
+.heights-table th,
+.heights-table td {
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.heights-table input[type="number"] {
+  width: 80px;
+}
+
+.heights-table select {
+  width: 60px;
+}
+
+.auto-height-note {
+  font-size: 0.8rem;
+  color: var(--color-muted, #666);
+  margin: 0.25rem 0 0;
+}
+
+.toggle-btn--modified {
+  border-color: var(--color-accent, #2563eb);
+  color: var(--color-accent, #2563eb);
+}
+
+.summary-value--varies {
+  color: var(--color-muted, #666);
+  font-style: italic;
+}

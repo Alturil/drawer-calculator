@@ -2,11 +2,13 @@ import { useState, useEffect, useCallback } from 'react';
 import InputForm from './components/InputForm';
 import SpacingConfig from './components/SpacingConfig';
 import ResultsDisplay from './components/ResultsDisplay';
-import { fetchDefaults, fetchAssemblyMethods, calculate } from './services/api';
+import { fetchDefaults, fetchAssemblyMethods, calculate, fetchFaceTypes } from './services/api';
 import './App.css';
 import DrawerDiagram from './components/DrawerDiagram';
 import ExportBar from './components/ExportBar';
 import UnitToggle from './components/UnitToggle';
+import DrawerHeights from './components/DrawerHeights';
+import DrawerFaces from './components/DrawerFaces';
 import { toMm, fromMm, fmtUnit, NUMERIC_FORM_KEYS } from './utils/units';
 
 const EMPTY_DEFAULTS = {
@@ -62,6 +64,11 @@ export default function App() {
   const [touched, setTouched] = useState({});
   const [unit, setUnit] = useState('mm');
   const [copied, setCopied] = useState(false);
+  const [drawerHeightSpecs, setDrawerHeightSpecs] = useState([]);
+  const [drawerHeightsOpen, setDrawerHeightsOpen] = useState(false);
+  const [faceConfig, setFaceConfig] = useState({ type: 'inset', reveal: 3 });
+  const [drawerFacesOpen, setDrawerFacesOpen] = useState(false);
+  const [faceTypes, setFaceTypes] = useState([]);
 
   const fieldErrors = validate(form);
   const isFormValid = Object.keys(fieldErrors).length === 0;
@@ -78,16 +85,30 @@ export default function App() {
   );
 
   useEffect(() => {
-    Promise.all([fetchDefaults(), fetchAssemblyMethods()])
-      .then(([d, methods]) => {
+    Promise.all([fetchDefaults(), fetchAssemblyMethods(), fetchFaceTypes()])
+      .then(([d, methods, types]) => {
         setDefaults(d);
         setForm(buildInitialForm(d));
         setAssemblyMethods(methods);
+        setFaceTypes(types);
+        setFaceConfig({ type: d.faceType || 'inset', reveal: d.reveal ?? 3 });
       })
       .catch(() =>
         setFetchError('Could not reach the backend. Make sure it is running on port 3001.')
       );
   }, []);
+
+  useEffect(() => {
+    const n = Number(form.numberOfDrawers);
+    if (!Number.isInteger(n) || n <= 0) return;
+    setDrawerHeightSpecs(prev => {
+      if (prev.length === n) return prev;
+      if (prev.length < n) {
+        return [...prev, ...new Array(n - prev.length).fill({ value: '', mode: 'abs' })];
+      }
+      return prev.slice(0, n);
+    });
+  }, [form.numberOfDrawers]);
 
   function handleChange(name, value) {
     setForm((f) => ({ ...f, [name]: value }));
@@ -99,6 +120,16 @@ export default function App() {
 
   function handleReset() {
     setForm(f => ({ ...f, ...displayDefaults }));
+  }
+
+  function handleDrawerHeightChange(index, field, value) {
+    setDrawerHeightSpecs(prev =>
+      prev.map((spec, i) => i === index ? { ...spec, [field]: value } : spec)
+    );
+  }
+
+  function handleFaceConfigChange(field, value) {
+    setFaceConfig(prev => ({ ...prev, [field]: value }));
   }
 
   function handleUnitChange(newUnit) {
@@ -113,6 +144,13 @@ export default function App() {
       }
       return converted;
     });
+    setDrawerHeightSpecs(prev =>
+      prev.map(spec => {
+        if (spec.value === '' || spec.mode !== 'abs') return spec;
+        const mmVal = toMm(Number(spec.value), unit);
+        return { ...spec, value: parseFloat(fromMm(mmVal, newUnit).toFixed(newUnit === 'in' ? 4 : 2)) };
+      })
+    );
     setUnit(newUnit);
   }
 
@@ -134,11 +172,23 @@ export default function App() {
     const sideLength = result.sidePieceLength != null
       ? `${fmtUnit(result.sidePieceLength, unit)} ${unit}`
       : 'N/A — depth not entered';
+    const faceLines = (result.drawerFaces || []).length > 0
+      ? Object.values(
+          result.drawerFaces.reduce((acc, face) => {
+            const key = `${face.faceWidth}|${face.faceHeight}`;
+            if (!acc[key]) acc[key] = { faceWidth: face.faceWidth, faceHeight: face.faceHeight, count: 0 };
+            acc[key].count++;
+            return acc;
+          }, {})
+        ).map(g => `Face:         ${g.count} \u00d7 ${fmtUnit(g.faceWidth, unit)} \u00d7 ${fmtUnit(g.faceHeight, unit)} ${unit}`)
+      : [];
+
     const text = [
       'Cut List',
       `Front piece:  ${n} \u00d7 ${fmtUnit(result.frontBackPieceLength, unit)} ${unit}`,
       `Back piece:   ${n} \u00d7 ${fmtUnit(result.frontBackPieceLength, unit)} ${unit}`,
       `Side piece:   ${n * 2} \u00d7 ${sideLength}`,
+      ...faceLines,
     ].join('\n');
     await navigator.clipboard.writeText(text);
     setCopied(true);
@@ -159,6 +209,15 @@ export default function App() {
       }
       // drawerDepth is optional — omit if empty
       if (form.drawerDepth === '') delete mmForm.drawerDepth;
+      const hasCustomHeights = drawerHeightSpecs.some(s => s.value !== '');
+      if (hasCustomHeights) {
+        mmForm.drawerHeights = drawerHeightSpecs.map(spec => {
+          if (spec.value === '') return null;
+          if (spec.mode === 'pct') return { value: Number(spec.value), unit: 'pct' };
+          return { value: toMm(Number(spec.value), unit), unit: 'mm' };
+        });
+      }
+      mmForm.faceConfig = { type: faceConfig.type, reveal: faceConfig.reveal };
       const data = await calculate(mmForm);
       if (data.success) {
         setResult(data.result);
@@ -171,7 +230,7 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }, [form, unit]);
+  }, [form, unit, drawerHeightSpecs, faceConfig]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -220,6 +279,28 @@ export default function App() {
             onToggle={() => setSpacingOpen((o) => !o)}
             unit={unit}
           />
+          {Number(form.numberOfDrawers) >= 1 && (
+            <DrawerHeights
+              numberOfDrawers={Number(form.numberOfDrawers)}
+              specs={drawerHeightSpecs}
+              onChange={handleDrawerHeightChange}
+              open={drawerHeightsOpen}
+              onToggle={() => setDrawerHeightsOpen(o => !o)}
+              unit={unit}
+              result={result}
+            />
+          )}
+          {faceTypes.length > 0 && (
+            <DrawerFaces
+              faceConfig={faceConfig}
+              onChange={handleFaceConfigChange}
+              open={drawerFacesOpen}
+              onToggle={() => setDrawerFacesOpen(o => !o)}
+              unit={unit}
+              faceTypes={faceTypes}
+              defaultReveal={defaults.reveal ?? 3}
+            />
+          )}
         </section>
 
         <section className="results-panel">

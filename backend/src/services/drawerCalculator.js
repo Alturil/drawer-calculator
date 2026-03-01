@@ -221,8 +221,9 @@ function calculateDrawerDimensions(config) {
 
   const isValid = errors.length === 0;
 
+  const roundedFirst = Math.round(verticalBreakdown.drawers[0].height * 10) / 10;
   const allSameHeight = verticalBreakdown.drawers.every(
-    d => d.height === verticalBreakdown.drawers[0].height
+    d => Math.round(d.height * 10) / 10 === roundedFirst
   );
 
   // Build result object

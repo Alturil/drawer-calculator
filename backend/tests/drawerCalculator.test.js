@@ -489,82 +489,82 @@ describe('Drawer Calculator Service', () => {
       expect(result.errors[0]).toMatch(/drawer depth/i);
     });
   });
-});
 
-describe('face calculations (inset)', () => {
-  const baseConfig = {
-    cavityWidth: 600, cavityHeight: 800, numberOfDrawers: 2,
-    bottomSpacing: 50, topSpacing: 50, drawerSpacing: 20,
-    slideSpacing: 12.7, sidePanelThickness: 18, assemblyMethod: 'butt_join',
-  };
+  describe('face calculations (inset)', () => {
+    const baseConfig = {
+      cavityWidth: 600, cavityHeight: 800, numberOfDrawers: 2,
+      bottomSpacing: 50, topSpacing: 50, drawerSpacing: 20,
+      slideSpacing: 12.7, sidePanelThickness: 18, assemblyMethod: 'butt_join',
+    };
 
-  test('inset face width = cavityWidth - 2 * reveal', () => {
-    const result = calculateDrawerDimensions({
-      ...baseConfig,
-      faceConfig: { type: 'inset', reveal: 3 },
+    test('inset face width = cavityWidth - 2 * reveal', () => {
+      const result = calculateDrawerDimensions({
+        ...baseConfig,
+        faceConfig: { type: 'inset', reveal: 3 },
+      });
+      expect(result.success).toBe(true);
+      // available = 800 - 50 - 50 - 20 = 680; drawerHeight = 340
+      // faceWidth = 600 - 6 = 594
+      expect(result.result.drawerFaces).toHaveLength(2);
+      expect(result.result.drawerFaces[0].faceWidth).toBe(594);
+      expect(result.result.drawerFaces[0].faceHeight).toBe(340);
+      expect(result.result.drawerFaces[1].faceWidth).toBe(594);
+      expect(result.result.drawerFaces[1].faceHeight).toBe(340);
     });
-    expect(result.success).toBe(true);
-    // available = 800 - 50 - 50 - 20 = 680; drawerHeight = 340
-    // faceWidth = 600 - 6 = 594
-    expect(result.result.drawerFaces).toHaveLength(2);
-    expect(result.result.drawerFaces[0].faceWidth).toBe(594);
-    expect(result.result.drawerFaces[0].faceHeight).toBe(340);
-    expect(result.result.drawerFaces[1].faceWidth).toBe(594);
-    expect(result.result.drawerFaces[1].faceHeight).toBe(340);
-  });
 
-  test('inset face height equals individual drawer height for non-equal drawers', () => {
-    const result = calculateDrawerDimensions({
-      ...baseConfig,
-      drawerHeights: [{ value: 200, unit: 'mm' }, null],
-      faceConfig: { type: 'inset', reveal: 3 },
+    test('inset face height equals individual drawer height for non-equal drawers', () => {
+      const result = calculateDrawerDimensions({
+        ...baseConfig,
+        drawerHeights: [{ value: 200, unit: 'mm' }, null],
+        faceConfig: { type: 'inset', reveal: 3 },
+      });
+      expect(result.success).toBe(true);
+      // available = 680; drawer1 = 200; drawer2 = 480
+      expect(result.result.drawerFaces[0].faceHeight).toBe(200);
+      expect(result.result.drawerFaces[1].faceHeight).toBe(480);
     });
-    expect(result.success).toBe(true);
-    // available = 680; drawer1 = 200; drawer2 = 480
-    expect(result.result.drawerFaces[0].faceHeight).toBe(200);
-    expect(result.result.drawerFaces[1].faceHeight).toBe(480);
-  });
 
-  test('defaults to inset reveal 3 when faceConfig omitted', () => {
-    const result = calculateDrawerDimensions(baseConfig);
-    expect(result.result.drawerFaces[0].faceWidth).toBe(594); // 600 - 6
-  });
-
-  test('reveal=0 produces faceWidth equal to cavityWidth', () => {
-    const result = calculateDrawerDimensions({
-      ...baseConfig,
-      faceConfig: { type: 'inset', reveal: 0 },
+    test('defaults to inset reveal 3 when faceConfig omitted', () => {
+      const result = calculateDrawerDimensions(baseConfig);
+      expect(result.result.drawerFaces[0].faceWidth).toBe(594); // 600 - 6
     });
-    expect(result.result.drawerFaces[0].faceWidth).toBe(600);
-  });
 
-  test('adds warning when reveal*2 > drawerSpacing (faces would overlap)', () => {
-    const result = calculateDrawerDimensions({
-      ...baseConfig,
-      faceConfig: { type: 'inset', reveal: 15 }, // 30 > 20
+    test('reveal=0 produces faceWidth equal to cavityWidth', () => {
+      const result = calculateDrawerDimensions({
+        ...baseConfig,
+        faceConfig: { type: 'inset', reveal: 0 },
+      });
+      expect(result.result.drawerFaces[0].faceWidth).toBe(600);
     });
-    expect(result.warnings.some(w => /overlap/i.test(w))).toBe(true);
-  });
 
-  test('no overlap warning for single drawer', () => {
-    const result = calculateDrawerDimensions({
-      ...baseConfig,
-      numberOfDrawers: 1,
-      faceConfig: { type: 'inset', reveal: 15 },
+    test('adds warning when reveal*2 > drawerSpacing (faces would overlap)', () => {
+      const result = calculateDrawerDimensions({
+        ...baseConfig,
+        faceConfig: { type: 'inset', reveal: 15 }, // 30 > 20
+      });
+      expect(result.warnings.some(w => /overlap/i.test(w))).toBe(true);
     });
-    expect(result.warnings.some(w => /overlap/i.test(w))).toBe(false);
-  });
 
-  test('drawerHeight in result is null when heights differ', () => {
-    const result = calculateDrawerDimensions({
-      ...baseConfig,
-      drawerHeights: [{ value: 200, unit: 'mm' }, null],
+    test('no overlap warning for single drawer', () => {
+      const result = calculateDrawerDimensions({
+        ...baseConfig,
+        numberOfDrawers: 1,
+        faceConfig: { type: 'inset', reveal: 15 },
+      });
+      expect(result.warnings.some(w => /overlap/i.test(w))).toBe(false);
     });
-    expect(result.result.drawerHeight).toBeNull();
-  });
 
-  test('drawerHeight in result is a number when heights are equal', () => {
-    const result = calculateDrawerDimensions(baseConfig);
-    expect(typeof result.result.drawerHeight).toBe('number');
+    test('drawerHeight in result is null when heights differ', () => {
+      const result = calculateDrawerDimensions({
+        ...baseConfig,
+        drawerHeights: [{ value: 200, unit: 'mm' }, null],
+      });
+      expect(result.result.drawerHeight).toBeNull();
+    });
+
+    test('drawerHeight in result is a number when heights are equal', () => {
+      const result = calculateDrawerDimensions(baseConfig);
+      expect(typeof result.result.drawerHeight).toBe('number');
+    });
   });
 });

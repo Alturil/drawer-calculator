@@ -23,3 +23,10 @@ export async function calculate(config) {
   const data = await res.json();
   return data; // { success, result, warnings } or { success: false, errors }
 }
+
+export async function fetchFaceTypes() {
+  const res = await fetch(`${BASE_URL}/face-types`);
+  if (!res.ok) throw new Error('Failed to fetch face types');
+  const data = await res.json();
+  return data.faceTypes;
+}

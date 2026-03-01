@@ -35,10 +35,17 @@ export default function ResultsDisplay({ result, warnings, errors, unit = 'mm' }
           <span className="summary-label">Front/Back Piece Length</span>
           <span className="summary-value">{fmtUnit(frontBackPieceLength, unit)} {unit}</span>
         </div>
-        <div className="summary-card">
-          <span className="summary-label">Drawer Height</span>
-          <span className="summary-value">{fmtUnit(drawerHeight, unit)} {unit}</span>
-        </div>
+        {drawerHeight != null ? (
+          <div className="summary-card">
+            <span className="summary-label">Drawer Height</span>
+            <span className="summary-value">{fmtUnit(drawerHeight, unit)} {unit}</span>
+          </div>
+        ) : (
+          <div className="summary-card">
+            <span className="summary-label">Drawer Height</span>
+            <span className="summary-value summary-value--varies">varies</span>
+          </div>
+        )}
       </div>
 
       <div className="breakdown">
@@ -107,6 +114,23 @@ export default function ResultsDisplay({ result, warnings, errors, unit = 'mm' }
                   : 'N/A — depth not entered'}
               </td>
             </tr>
+            {result.drawerFaces && result.drawerFaces.length > 0 && (() => {
+              const groups = Object.values(
+                result.drawerFaces.reduce((acc, face) => {
+                  const key = `${face.faceWidth}|${face.faceHeight}`;
+                  if (!acc[key]) acc[key] = { faceWidth: face.faceWidth, faceHeight: face.faceHeight, count: 0 };
+                  acc[key].count++;
+                  return acc;
+                }, {})
+              );
+              return groups.map((g, i) => (
+                <tr key={`face-${i}`}>
+                  <td>Face</td>
+                  <td>{g.count}</td>
+                  <td>{fmtUnit(g.faceWidth, unit)} × {fmtUnit(g.faceHeight, unit)} {unit}</td>
+                </tr>
+              ));
+            })()}
           </tbody>
         </table>
       </div>
